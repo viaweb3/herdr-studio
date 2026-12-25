@@ -1,0 +1,35 @@
+{
+  "place": "none",
+  "overlay": {
+    "width": 556,
+    "height": 510
+  },
+  "palette": [
+    {
+      "title": "Studio · Actions and background sessions",
+      "command": "mod.open",
+      "args": {
+        "name": "studio-tools"
+      },
+      "words": "review git template worktree peek hide restore"
+    },
+    {
+      "title": "Studio · Start session",
+      "command": "mod.open",
+      "args": {
+        "name": "studio-session"
+      },
+      "words": "codex near agy"
+    },
+    {
+      "title": "Studio · Hide current tab",
+      "command": "tab.settle",
+      "words": "background"
+    },
+    {
+      "title": "Studio · Paste image to terminal",
+      "command": "terminal.paste_image",
+      "words": "screenshot"
+    }
+  ]
+}

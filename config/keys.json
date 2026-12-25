@@ -1,0 +1,14 @@
+{
+  "cmd-n": "mod.open:studio-session",
+  "cmd-shift-k": "mod.open:studio-tools",
+  "cmd-shift-u": "tab.settle",
+  "cmd-shift-j": "studio-side.attention",
+  "cmd-shift-r": "studio-tabs.review",
+  "cmd-p": "mod.open:studio-switch",
+  "cmd-shift-n": "studio-tabs.codex",
+  "cmd-shift-f": "studio-tabs.focus",
+  "cmd-shift-v": "studio-tabs.verify",
+  "cmd-shift-h": "studio-tabs.handoff",
+  "cmd-shift-g": "studio-tabs.git",
+  "cmd-shift-o": "mod.open:studio-project"
+}

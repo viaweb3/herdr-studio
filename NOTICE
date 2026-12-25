@@ -1,0 +1,12 @@
+Herdr Studio 1.4.6
+Copyright 2026 viaweb3
+
+This independent project includes material derived from Herdr App 0.1.21
+by the Herdr contributors (Apache License 2.0).
+https://github.com/herdrdev/herdr-app/tree/v0.1.21
+
+The Studio layout adapts Herdr's sheet workspace. The Studio tab bar
+adapts defaults/mods/sheet-tabs with custom styling, session launching,
+background filtering, focus controls and shortcuts. sidebar.js retains
+the upstream sidebar helpers. Herdr, its icons, fonts, terminal engine
+and bundled native panels are not included. No affiliation is implied.

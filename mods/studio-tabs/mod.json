@@ -1,0 +1,9 @@
+{
+  "place": "none",
+  "title": "Studio tabs",
+  "cloned_from": {
+    "name": "sheet-tabs",
+    "version": "0.1.21"
+  },
+  "_notice": "Modified from Herdr App 0.1.21 sheet-tabs. See NOTICE."
+}

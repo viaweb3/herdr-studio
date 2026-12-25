@@ -1,0 +1,13 @@
+{
+  "machine": "buildbox",
+  "remoteHome": "/home/dev",
+  "projectsDir": "/home/dev/projects",
+  "treesDir": "/home/dev/worktrees",
+  "agents": [
+    ["Codex", "codex", ["codex", "--no-daemon"], ""],
+    ["Claude Code", "claude", ["claude"], ""],
+    ["AGY API", "antigravity", ["agy-api"], "API billing"],
+    ["AGY OAuth", "antigravity", ["agy"], "OAuth"],
+    ["Terminal", "", null, ""]
+  ]
+}

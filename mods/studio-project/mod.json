@@ -1,0 +1,17 @@
+{
+  "place": "none",
+  "overlay": {
+    "width": 612,
+    "height": 524
+  },
+  "palette": [
+    {
+      "title": "Studio \u00b7 Open remote project",
+      "command": "mod.open",
+      "args": {
+        "name": "studio-project"
+      },
+      "words": "pinned recent folder ssh"
+    }
+  ]
+}
