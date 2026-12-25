@@ -3,7 +3,29 @@ let store={},ops=[],props={},tasks=[],folder='/home/dev/projects/sample',spaces=
 const cx={focus_handle:()=>({focus(){},is_focused:()=>true}),notify(){},timer:{after(){}},spawn(fn){tasks.push(fn(cx))},write_to_clipboard(v){ops.push(v)}}
 function box(){let b=new Proxy({},{get:(_,k)=>v=>{if(k==='on_click')clicks.push(v);return b}});return b}
 const appHome=()=>process.env.HERDR_APP_HOME,readTextFile=async p=>fs.readFileSync(p,"utf8")
-function read(mod,extra={}) { return vm.runInNewContext(fs.readFileSync(process.env.HERDR_APP_HOME+'/mods/studio-'+mod+'/main.js','utf8').replace(/^import .*$/gm,'').replace('export default class','this.Result=class')+';Result',{machine:"buildbox",remoteHome:"/home/dev",projectsDir:"/home/dev/projects",treesDir:"/home/dev/worktrees",appHome,readTextFile,View:class{},theme:()=>({}),div:box,v_flex:box,h_flex:box,Input:{new:box},notify(){},focused:()=>({cwd:folder}),shared:k=>store[k],setShared:(k,v)=>store[k]=v,run:(...x)=>ops.push(x),openOverlay:x=>ops.push(x),closeOverlay(){},props:()=>props,machines:()=>[{name:"buildbox",layout:"ready"}],spaces:()=>spaces,InputState:{new:()=>({on(k,f){this[k]=f},focus(){},set_value(v){this.text=v},value(){return this.text||""}})},ScrollHandle:{new:()=>({scroll_to_item(){}})},exec:async()=>({code:0,stdout:'[]'}),...extra}) }
+function read(mod,extra={}) { return vm.runInNewContext(fs.readFileSync(process.env.HERDR_APP_HOME+'/mods/studio-'+mod+'/main.js','utf8').replace(/^import .*$/gm,'').replace('export default class','this.Result=class')+';Result',{checking:()=>false,machine:"buildbox",remoteHome:"/home/dev",projectsDir:"/home/dev/projects",treesDir:"/home/dev/worktrees",appHome,readTextFile,View:class{},theme:()=>({}),div:box,v_flex:box,h_flex:box,Input:{new:box},notify(){},focused:()=>({cwd:folder}),shared:k=>store[k],setShared:(k,v)=>store[k]=v,run:(...x)=>ops.push(x),openOverlay:x=>ops.push(x),closeOverlay(){},props:()=>props,machines:()=>[{name:"buildbox",layout:"ready"}],spaces:()=>spaces,InputState:{new:()=>({on(k,f){this[k]=f},focus(){},set_value(v){this.text=v},value(){return this.text||""}})},ScrollHandle:{new:()=>({scroll_to_item(){}})},exec:async()=>({code:0,stdout:'[]'}),...extra}) }
+// A native check builds the initial view, even when no machine is available.
+{
+ const forbidden=()=>assert.fail("Unexpected runtime work during check")
+ const quiet={...cx,spawn:forbidden,timer:{after:forbidden,every:forbidden}}
+ for(const mod of ["project","session","tools","side","tabs","switch"]){
+  const Panel=read(mod,{checking:()=>true,spaces:()=>[],exec:forbidden,
+   run:forbidden,nextCommand:forbidden,readTextFile:forbidden,openOverlay:forbidden})
+  for(const page of mod==="tools"?["Actions","Git","Review with","Verify with","Handoff"]:[""]){
+   props={page}
+   const panel=new Panel()
+   panel.init({},quiet)
+   if(mod==="tabs"){panel.shown=["sample"];panel.measure(quiet)}
+   if(mod==="project")assert.deepEqual(Array.from(panel.rows()),[])
+  }
+ }
+ props={}
+ const calls=[]
+ const Side=read("side",{nextCommand:()=>new Promise(()=>{})})
+ new Side().init({},{...cx,spawn:()=>calls.push("listen"),timer:{after:()=>calls.push("tick")}})
+ assert.deepEqual(calls,["tick","listen"])
+ console.log("PASS quiet checks for six modules and live sidebar registration")
+}
 ;(async()=>{
 let S=read('session'),s=new S;s.init({},cx);await Promise.all(tasks);s.wt=true;s.start(1);let b=new S;b.init({},cx);assert.equal(b.at,0);assert.equal(store['studio.last'],undefined)
 let p=new (read('project'));p.init({},cx);await Promise.all(tasks);p.launch(folder+'/nested/..//./');assert.equal(ops.pop()[0],'space.select');p.saved=true;p.at=0;store['studio.pins:buildbox']=['/home/dev/projects/old'];p.open(cx);p.load('/home/dev/projects/new',cx);ops=[];await Promise.all(tasks);assert.equal(ops.length,0)
@@ -75,7 +97,7 @@ console.log("PASS path and cancellation, Git, 8 review/verify cases, copy-only h
  const src=fs.readFileSync(process.env.HERDR_APP_HOME+'/mods/studio-tabs/main.js','utf8').replace(/^import .*$/gm,'').replace('export default class','this.Result=class')
  const actions=[],jobs=[]
  let n=0
- const Tabs=vm.runInNewContext(src+';Result',{machine:"buildbox",focused:()=>({space:"test",tab:"a",pane:"p",cwd:"/tmp/checkout"}),appHome,readTextFile,View:class{},props:()=>({}),ScrollHandle:{new:()=>({})},spaces:()=>[{id:'test',active:true,folder:'/tmp/offline',machine:'buildbox'}],machines:()=>[{name:'buildbox',layout:'ready'}],nextCommand:()=>n++?new Promise(()=>{}):Promise.resolve('codex'),run:(k,v)=>actions.push([k,v])})
+ const Tabs=vm.runInNewContext(src+';Result',{checking:()=>false,machine:"buildbox",focused:()=>({space:"test",tab:"a",pane:"p",cwd:"/tmp/checkout"}),appHome,readTextFile,View:class{},props:()=>({}),ScrollHandle:{new:()=>({})},spaces:()=>[{id:'test',active:true,folder:'/tmp/offline',machine:'buildbox'}],machines:()=>[{name:'buildbox',layout:'ready'}],nextCommand:()=>n++?new Promise(()=>{}):Promise.resolve('codex'),run:(k,v)=>actions.push([k,v])})
  new Tabs().init({},{spawn:f=>jobs.push(f())})
  await new Promise(r=>setImmediate(r))
  assert.equal(actions.length,1);assert.equal(actions[0][1].folder,'/tmp/checkout');assert.equal(actions[0][0],'tab.new');assert.equal(actions[0][1].argv.join(' '),'codex --no-daemon')

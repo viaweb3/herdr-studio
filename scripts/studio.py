@@ -10,7 +10,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SECTION = "layout:studio"
-VERSION = "1.4.6"
+VERSION = "1.4.7"
 
 
 def require(ok, detail):
@@ -49,7 +49,11 @@ def profile(path):
         if key != "machine":
             require(v.startswith("/") and ".." not in v.split("/"), f"Use absolute {key}")
             cfg[key] = v.rstrip("/") or "/"
-    agents = cfg.get("agents")
+    validate_agents(cfg.get("agents"))
+    return cfg
+
+
+def validate_agents(agents):
     ids = ["codex", "claude", "antigravity", "antigravity", ""]
     require(isinstance(agents, list) and len(agents) == len(ids), "Expected five session rows")
     for row, ident in zip(agents, ids):
@@ -63,7 +67,6 @@ def profile(path):
         else:
             require(argv is None, "Terminal must use the login shell")
     require(agents[0][2][0] == "codex", "Direct launch requires codex")
-    return cfg
 
 
 def payload(cfg):
@@ -127,6 +130,7 @@ def main():
     if args.action == "verify":
         require(set(expect) == set(allowed) and prior == bindings and old["version"] == VERSION,
                 "Update the installed Studio release")
+        validate_agents(load(home / "mods/studio-session/agents.json"))
         for mod in sorted((ROOT / "mods").glob("studio-*")):
             subprocess.run(["herdr-app", "check", str(home / "mods" / mod.name)], check=True)
         print("Studio files, bindings and six modules verified.")

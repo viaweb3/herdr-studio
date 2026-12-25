@@ -1,7 +1,7 @@
 import {machine,remoteHome,projectsDir,treesDir} from "./profile.js";
 import {View,div,svg} from "gpui-kit";
 import {h_flex,v_flex,InputState,Input,ScrollHandle} from "gpui-base";
-import {shared,setShared,theme,run,spaces,props,exec,closeOverlay,openOverlay} from "herdr";
+import {shared,setShared,theme,run,spaces,props,exec,closeOverlay,openOverlay,checking} from "herdr";
 const host=machine, home=remoteHome;
 const scan='import os,json; print(json.dumps(sorted(d.name for d in os.scandir(".") if not d.name.startswith(".") and d.is_dir())))';
 const close=()=>closeOverlay(props().overlay);
@@ -28,6 +28,7 @@ export default class Projects extends View {
    const id=this.req=(this.req||0)+1;
    this.saved=false;this.path=path;this.loading=true;this.error=false;this.names=[];this.at=-1;
    this.input.set_value("");
+   if(checking()){this.loading=false;return}
    cx.spawn(async ctx=>{
      try{
        const r=await exec("python3",["-c",scan],{on:host,cwd:path,timeout:8000});

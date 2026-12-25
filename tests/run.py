@@ -23,6 +23,7 @@ with tempfile.TemporaryDirectory(prefix="herdr-studio-") as tmp:
             raise RuntimeError(r.stdout + r.stderr)
         else:
             print(r.stdout.strip())
+        return r.stdout + r.stderr
 
     install = ("scripts/install", "--config", cfg)
     run(*install, "--dry-run")
@@ -47,6 +48,11 @@ with tempfile.TemporaryDirectory(prefix="herdr-studio-") as tmp:
     run(*install)
     assert (home / added).is_file()
     run("node", "tests/behavior.cjs")
+    report = run("scripts/verify")
+    for marker in ("stranded script tasks", "check: mod exec"):
+        if marker in report:
+            raise RuntimeError(report)
+    print("PASS native check without pending tasks or process launches")
     changed = json.loads(cfg.read_text())
     changed["machine"] = "secondary"
     custom = home / "custom.json"

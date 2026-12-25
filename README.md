@@ -14,7 +14,7 @@ Captured in Herdr with a temporary Git repository. Select System appearance to f
 Tested with Herdr App 0.1.21 and herdr-core 0.1.23. Open Herdr once, make its `herdr-app` CLI available on PATH and connect one trusted machine in Herdr. Install Python 3.9+ locally. The remote needs Python 3, Git and the commands you intend to launch.
 
 ```sh
-git clone --branch v1.4.6 https://github.com/viaweb3/herdr-studio.git
+git clone --branch v1.4.7 https://github.com/viaweb3/herdr-studio.git
 cd herdr-studio
 cp config/example.json config/local.json
 ```
@@ -61,7 +61,7 @@ herdr-app do layout.switch --name main
 
 Herdr-generated editor metadata may remain. Local settings and remote repositories stay in place.
 
-Run `python3 tests/run.py` with Node.js 18+ and the Herdr CLI on PATH for isolated installer and mocked behavior tests. No model calls are made. `./scripts/verify` separately checks installed file hashes, bindings and each module with Herdr. Neither check authenticates your remote agents.
+Run `python3 tests/run.py` with Node.js 18+ and the Herdr CLI on PATH for isolated installer and mocked behavior tests. No model calls are made. `./scripts/verify` separately checks installed file hashes, bindings, the agent catalog and each module with Herdr. During native checks, Studio builds the initial views without scanning remote folders, starting timers or waiting for shortcuts. Neither check authenticates your remote agents.
 
 ## License
 

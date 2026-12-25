@@ -1,7 +1,7 @@
 import {machine,remoteHome,projectsDir,treesDir} from "./profile.js";
 import {View,div,svg,image} from "gpui-kit";
 import {h_flex,v_flex,Input,InputState} from "gpui-base";
-import {appHome,readTextFile,theme,run,spaces,machines,props,closeOverlay,openOverlay} from "herdr";
+import {appHome,readTextFile,theme,run,spaces,machines,props,closeOverlay,openOverlay,checking} from "herdr";
 const host=machine;
 const close=()=>closeOverlay(props().overlay);
 export default class Sessions extends View {
@@ -9,7 +9,7 @@ export default class Sessions extends View {
  init(_,cx){
    this.handle=cx.focus_handle();this.handle.focus();this.at=0;
    this.tools=[];
-   cx.spawn(async c=>{
+   if(!checking())cx.spawn(async c=>{
     try{this.tools=JSON.parse(await readTextFile(appHome()+"/mods/studio-session/agents.json"));if(this.tools.length!==5)throw Error()}
     catch{this.tools=[];this.failed=true}
     c.notify();
@@ -20,7 +20,7 @@ export default class Sessions extends View {
    this.name.on("focus",()=>{this.typing=true});this.name.on("blur",()=>{this.typing=false});
    this.wt=false;
    this.name.on("submit",()=>this.start(this.at));
-   if(!this.folder)cx.timer.after(1,()=>{if(props()?.overlay)this.choose()});
+   if(!checking()&&!this.folder)cx.timer.after(1,()=>{if(props()?.overlay)this.choose()});
  }
  start(i){
    if(this.started||!this.tools[i])return;

@@ -1,7 +1,7 @@
 import {machine,remoteHome,projectsDir,treesDir} from "./profile.js";
 import {View,div,svg} from "gpui-kit";
 import {v_flex,h_flex,Input,InputState} from "gpui-base";
-import {appHome,readTextFile,panes,theme,run,props,spaces,machines,focused,openOverlay,closeOverlay,exec,shared,setShared,notify} from "herdr";
+import {appHome,readTextFile,panes,theme,run,props,spaces,machines,focused,openOverlay,closeOverlay,exec,shared,setShared,notify,checking} from "herdr";
 const close=()=>closeOverlay(props().overlay);
 function selectTab(space,id){
  const tab=spaces().find(s=>s.id===space)?.tabs.find(t=>t.id===id);
@@ -28,7 +28,7 @@ export default class Tools extends View{
   this.notes=InputState.new({placeholder:"Notes for the next agent (optional)"});
   this.target=props()?.target;
   this.reviewers=[];
-  cx.spawn(async c=>{
+  if(!checking())cx.spawn(async c=>{
     try{this.reviewers=JSON.parse(await readTextFile(appHome()+"/mods/studio-session/agents.json")).filter(x=>x[2]).map(([name,,argv,hint])=>[name,hint,argv])}
     catch{this.catalogError=true}
     c.notify();
@@ -42,6 +42,7 @@ export default class Tools extends View{
   }
   this.s=spaces().find(x=>x.active);
   this.folder=this.directory(this.s);
+  if(checking())return;
   if(this.page==="Git")this.git(cx);
   if(["Review with","Verify with","Handoff"].includes(this.page))this.context(cx);
  }

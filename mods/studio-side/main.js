@@ -1,7 +1,7 @@
 import {machine,remoteHome,projectsDir,treesDir} from "./profile.js";
 import {View,div,svg,image} from "gpui-kit";
 import {h_flex,v_flex} from "gpui-base";
-import {run,theme,props,spaces,agents,terminals,panes,layout,openOverlay,machines,shared,focused,nextCommand,notify} from "herdr";
+import {run,theme,props,spaces,agents,terminals,panes,layout,openOverlay,machines,shared,focused,nextCommand,notify,checking} from "herdr";
 const ico=(n,c)=>svg("mods/workspace-chrome/"+n+".svg").size(16).flex_none().text_color(c);
 const open=name=>run("mod.open",{name:"studio-"+name});
 const priority={error:0,blocked:1,done:2};
@@ -41,12 +41,11 @@ const menu=(space,tab,terminal)=>openOverlay({mod:"studio-tools",kind:"dialog",w
 export default class Sidebar extends View {
   init(_,cx){
     this.fold=new Set();
-    if(props()?.part!=="status"){
-      const tick=c=>{if(agents().some(a=>a.status==="working"||a.status==="blocked"))c.notify();c.timer.after(60000,tick)};
-      cx.timer.after(60000,tick);
-    }
     this.status=props()?.part==="status";
-    if(!this.status&&props())cx.spawn(async()=>{
+    if(checking()||this.status)return;
+    const tick=c=>{if(agents().some(a=>a.status==="working"||a.status==="blocked"))c.notify();c.timer.after(60000,tick)};
+    cx.timer.after(60000,tick);
+    if(props())cx.spawn(async()=>{
       for(;;){
         const k=await nextCommand();
         if(k==="attention"){const q=pending(),current=focused()?.terminal,i=q.findIndex(a=>a.address===current);const a=q[i+1]||q[0]; if(a)jump(a);else notify({title:"Nothing needs attention"})}

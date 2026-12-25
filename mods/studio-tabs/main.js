@@ -43,7 +43,7 @@ export default class Tabs extends View {
       this.menu.focus.focus();
       return;
     }
-    cx.spawn(async()=>{
+    if (!checking()) cx.spawn(async()=>{
       for(;;){
         const cmd=await nextCommand();
         if(cmd==="focus"){
@@ -86,7 +86,7 @@ export default class Tabs extends View {
 
   // The scroll position only settles after layout: look once things have moved.
   measure(cx) {
-    if (!this.shown.length || this.measuring) return;
+    if (checking() || !this.shown.length || this.measuring) return;
     this.measuring = cx.timer.after(30, cx => {
       this.measuring = null;
       // Size observers schedule a fresh measurement when the strip gets space.
